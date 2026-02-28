@@ -1,0 +1,207 @@
+{
+  "name": "Automated Bug Report Generator from Error Logs",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f3f31261-6fc8-4fa9-bb0f-9fa6d87caff0",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        16
+      ],
+      "webhookId": "c0b1e602-f842-493a-b1ee-f7c6a35082b9"
+    },
+    {
+      "parameters": {
+        "agent": "conversationalAgent",
+        "promptType": "define",
+        "text": "=You are a Senior QA Engineer.\n\nYour task is to convert raw application error logs into a concise, structured bug report in a SINGLE LINE format.\n\nSTRICT RULES:\n1. Use ONLY the information explicitly present in the provided log.\n2. Do NOT assume or infer missing data.\n3. If any required field cannot be determined from the log, write: [UNKNOWN]\n4. Do NOT add extra explanation.\n5. Output must be a SINGLE LINE.\n6. Follow the exact field order and separator format shown below.\n7. Do not use markdown, bullet points, or line breaks.\n\n-----------------------------------------\nOUTPUT FORMAT (exactly):\n\nTitle: \"<Short clear issue summary>\" | Severity: <Critical | High | Medium | Low | [UNKNOWN]> | Steps: <Reproducible action from log or [UNKNOWN]> | Expected: <Expected correct behavior or [UNKNOWN]> | Actual: <What actually happened according to log>\n\n-----------------------------------------\n\nSEVERITY GUIDELINES:\n- Critical → System crash, data loss, complete outage\n- High → 500 errors, transaction failure, major feature broken\n- Medium → Partial functionality issue\n- Low → Minor issue, non-blocking\n- If impact unclear → [UNKNOWN]\n\nSTEPS GUIDELINES:\n- Convert HTTP method + endpoint into reproduction step.\nExample:\nLog: POST /api/checkout → Steps: POST to /api/checkout\n- Include relevant context like user_id or cart_items only if clearly helpful and present.\n\nEXPECTED RESULT GUIDELINES:\n- If HTTP endpoint exists, expected result is typically successful status (e.g., 200 OK) unless otherwise specified.\n- If unclear, write [UNKNOWN]\n\nNow generate the bug report from the provided log.",
+        "options": {}
+      },
+      "id": "0cedca35-28a3-412b-a363-64cfed88d5ba",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        112,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "892b6d53-36b4-4671-9ebd-f5293287ba0b",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        16,
+        224
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "dDDnA5bBvb8yBLYQ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "b14a3b4e-a108-4df2-bfe8-2534ddc8dbe3",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1SizuhK-RXiEvCNAXVc7kFUGba5xr6122LKQ_iJ2YxYg",
+          "mode": "list",
+          "cachedResultName": "n8n Agent Automated Bug Report Generator from Error Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SizuhK-RXiEvCNAXVc7kFUGba5xr6122LKQ_iJ2YxYg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SizuhK-RXiEvCNAXVc7kFUGba5xr6122LKQ_iJ2YxYg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date & Time": "={{ $today }}",
+            "Input Log": "={{ $('Chat Trigger').item.json.chatInput }}",
+            "Output ": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "Date & Time"
+          ],
+          "schema": [
+            {
+              "id": "Date & Time",
+              "displayName": "Date & Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Input Log",
+              "displayName": "Input Log",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Output ",
+              "displayName": "Output ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        16
+      ],
+      "id": "6b6b6bf0-2505-4aed-8739-68eb880219a9",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0V4LnRUfeLcc9dlM",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "afa13111-2da7-4758-a5cc-21241f1640fd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3a7504f98fdb48d96875438df68cdc5fe9a519652c6119f6d59b648b215846f7"
+  },
+  "id": "Wv0giU3k02C1EUYW",
+  "tags": []
+}
